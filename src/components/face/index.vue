@@ -160,23 +160,8 @@
 
         <el-form-item label="人脸数据" class="login-mid-mid" prop="faceBase">
           <!--捕获人脸区域-->
-          <div class="savevideoCamera-canvasCamera ">
-            <video
-                id="videoCamera2"
-                :width="videoWidth"
-                :height="videoHeight"
-                autoplay
-            ></video>
-            <canvas
-                style="display: none"
-                id="canvasCamera2"
-                :width="videoWidth"
-                :height="videoHeight"
-            ></canvas>
+          <div class="savevideoCamera-canvasCamera " style="margin-top: -60px;" ref="effetAdd">
 
-            <!--人脸特效区域-->
-            <div v-if="faceImgState" class="saveface-special-effects-2"></div>
-            <div v-else class="saveface-special-effects"></div>
             <el-input type="hidden" v-model="faceObj.faceBase"></el-input>
           </div>
 
@@ -186,11 +171,11 @@
           </div>
 
           <!--按钮区域-->
-          <div class="saveface-btn" v-if="cameraState">
-            <el-button @click="enteringFace">{{faceObj.faceBase===''?'录入人脸':'重新录入'}}</el-button>
+          <div class="saveface-btn" v-if="addFaceText === 'success'">
+            <el-tag type="success">录入完成</el-tag>
           </div>
           <div class="saveface-btn" v-else>
-            <el-button >摄像头正在加载...</el-button>
+            <el-tag>{{addFaceText === '人脸开始检测'?'头部请上下左右转动':addFaceText}}</el-tag>
           </div>
 
         </el-form-item>
@@ -217,6 +202,7 @@
 
 <script>
 import $camera from "../../camera/index.js";
+
 export default {
   data() {
     return {
@@ -248,40 +234,40 @@ export default {
           { required: true, message: '请输入人脸名称', trigger: 'blur' },
           { min: 2, max: 5, message: '长度在 2 到 5 个字符', trigger: 'blur' }
         ],
-        faceBase:[
-          { required: true, message: '人脸数据不能为空'}
-        ]
+        faceBase:[{ required: true, message: '人脸数据不能为空'}]
       },
       faceOption:{},
-      cameraState:false
+      cameraState:false,
+      // 第一次加载标记
+      addFaceLoading:false,
+      addFaceText:'',
     }
   },
   watch:{
+
     saveAndUpdateDialog:{
-      handler(newValue, oldValue){
-        // 监听弹出层 设置摄像头是否开启
-        if (newValue){
-          // 延迟加载 不然document.getElementById找不到
-          setTimeout(()=>{
-            // 开启摄像头
-            this.faceOption = $camera.getCamera({
-              videoWidth: 200,
-              videoHeight: 200,
-              thisCancas: null,
-              thisContext: null,
-              thisVideo: null,
-              canvasId:'canvasCamera2',
-              videoId:'videoCamera2'
-            });
-          },1000)
-        }else {
-          let faceBase = document.getElementById("faceBase");
-          faceBase.innerHTML= ""
-          if(this.faceOption.thisVideo != null){
-            // 不等于null 关闭摄像头
-            this.faceOption.thisVideo.srcObject.getTracks()[0].stop();
+      handler(newValue,oldValue){
+        this.$nextTick(()=>{
+          if (newValue){
+            if (this.addFaceLoading){
+              this.addFaceText = ''
+              if (this.addAndUpdateState) {
+                this.faceObj.faceBase = ''
+              }
+              this.$faceEffet.restart()
+              return;
+            }
+            this.$faceEffet.init({
+              el: this.$refs.effetAdd,
+              type:'addFace',
+              addFaceDistance:28,// 人脸距离屏幕的距离
+              callBack: this.callBack
+            })
+            this.addFaceLoading = true
+          }else {
+            this.$faceEffet.close();
           }
-        }
+        })
       }
     }
   },
@@ -290,11 +276,17 @@ export default {
       this.getFaceList()
   },
   methods: {
-    // 录入
-    enteringFace(){
-      this.faceObj.faceBase = $camera.draw(this.faceOption)
-      let faceBase = document.getElementById("faceBase");
-      faceBase.innerHTML = "<img src='"+this.faceObj.faceBase+"' />"
+    callBack(data){
+      Promise.all(data.base64Array).then((base64Strings) => {
+        this.addFaceText = data.progressMessage
+        this.faceObj.faceBase = base64Strings[0] || ''
+        if (this.addFaceText === 'success'){
+          let faceBase = document.getElementById("faceBase");
+          faceBase.innerHTML = "<img src='"+this.faceObj.faceBase+"' />"
+        }
+      }).catch((error) => {
+        console.error("Error resolving promises:", error);
+      });
     },
     // 增加|修改
     submitForm(formName) {
