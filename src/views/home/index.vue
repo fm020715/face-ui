@@ -4,11 +4,11 @@
     <!--头部区域-->
     <el-header>
       <div>
-        <img :src="imageLogo" style="width: 40px;height: 40px;margin-left: 20px">
+        <img :src="imageLogo" class="logo-image">
         <router-link to="/desktop" class="logo-title">&nbsp;&nbsp;FACE-UI</router-link>
       </div>
       <el-dropdown>
-        <span class="el-dropdown-link" >
+        <span class="el-dropdown-link">
           {{username}}<i class="el-icon-arrow-down el-icon--right"></i>
         </span>
         <el-dropdown-menu slot="dropdown">
@@ -21,30 +21,21 @@
     <el-container>
 
       <!--侧边栏-->
-      <el-aside style="width: 200px">
-        <el-menu text-color="#008390"  active-text-color="#ade2e0" class="el-menu-vertical-demo" >
+      <el-aside width="200px">
+        <el-menu text-color="#008390" active-text-color="#ade2e0">
           <el-submenu index="1">
-
             <template slot="title">
               <i class="el-icon-user" style="color: #008390"></i>
-              <span slot="title">人脸管理</span>
+              <span>人脸管理</span>
             </template>
-
-            <router-link class="router-link-active"  to="/faceList">
-                <el-menu-item index="1-1">
-                  人脸列表
-                </el-menu-item>
+            <router-link v-for="(item, index) in menuItems" :key="index" class="router-link-active" :to="item.path">
+              <el-menu-item :index="`1-${index + 1}`">
+                {{ item.name }}
+              </el-menu-item>
             </router-link>
-            <router-link class="router-link-active" to="/faceLog">
-                <el-menu-item index="1-2">
-                  日志列表
-                </el-menu-item>
-            </router-link>
-
           </el-submenu>
         </el-menu>
       </el-aside>
-
 
       <!--右侧内容主体-->
       <el-main>
@@ -56,29 +47,34 @@
 </template>
 
 <script>
-
-
 export default {
   name: "home",
   data() {
     return {
-      username:'admin',
-      imageLogo:require('@/assets/face_logo.png')
-    }
-  },
-  created() {
-    this.username = localStorage.getItem("username")
+      username: localStorage.getItem("username") || 'admin',
+      imageLogo: require('@/assets/face_logo.png'),
+      menuItems: [
+        { name: '人脸列表', path: '/faceList' },
+        { name: '日志列表', path: '/faceLog' }
+      ]
+    };
   },
   methods: {
     //退出登录
     loginOut() {
-      localStorage.clear()
-      this.$router.push("/")
+      localStorage.clear();
+      this.$router.push("/");
     },
-  }
-}
+  },
+};
 </script>
 
 <style>
 @import "./index.css";
+
+.logo-image {
+  width: 40px;
+  height: 40px;
+  margin-left: 20px;
+}
 </style>
