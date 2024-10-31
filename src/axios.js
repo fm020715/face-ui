@@ -1,5 +1,4 @@
 import axios from "axios";
-import router from "./router";
 import Element from "element-ui"
 
 axios.defaults.baseURL = "http://localhost:8089"

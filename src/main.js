@@ -16,8 +16,6 @@ Vue.prototype.$faceEffet = faceEffet
  * 引入最新人脸动作，增加眨眨眼，左右摇头，张张嘴动作
  */
 
-
-
 Vue.config.productionTip = false
 Vue.prototype.$http = axios
 

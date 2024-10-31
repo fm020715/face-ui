@@ -201,8 +201,6 @@
 </template>
 
 <script>
-import $camera from "../../camera/index.js";
-
 export default {
   data() {
     return {
