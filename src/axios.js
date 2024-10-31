@@ -1,33 +1,27 @@
 import axios from "axios";
-import Element from "element-ui"
-
-axios.defaults.baseURL = "http://localhost:8089"
+import Element from "element-ui";
 
 const request = axios.create({
+    baseURL: "http://localhost:8089",
     timeout: 15000,
-    headers: {
-        'Content-Type': "application/json; charset=utf-8"
-    }
-})
+    headers: { 'Content-Type': "application/json; charset=utf-8" }
+});
 
 request.interceptors.request.use(config => {
-    config.headers['face_token'] = localStorage.getItem("face_token")
-    return config
-})
+    config.headers['face_token'] = localStorage.getItem("face_token");
+    return config;
+});
 
 request.interceptors.response.use(
-    response => {
-        if (response.data.code === 200 || response.data.code === 201){
-            return response
-        }else {
-            Element.Message.error(response.data.msg, {duration: 3000})
-            return Promise.reject(response.data.msg)
-        }
+    ({ data }) => {
+        if ([200, 201].includes(data.code)) return data;
+        Element.Message.error(data.msg, { duration: 3000 });
+        return Promise.reject(data.msg);
     },
-    error => {
-        Element.Message.error(error.msg, {duration: 3000})
-        return Promise.reject(error)
+    ({ msg }) => {
+        Element.Message.error(msg, { duration: 3000 });
+        return Promise.reject(msg);
     }
-)
+);
 
-export default request
+export default request;
